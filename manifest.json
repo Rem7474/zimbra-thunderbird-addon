@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Zimbra SOAP Connector",
+  "version": "1.0.0",
+  "description": "Envoi de mails et autocomplétion des contacts directement via l'API SOAP de Zimbra, sans serveur SMTP/LDAP local.",
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "zimbra-soap-connector@rem7474.github.io",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": [
+    "accountsRead",
+    "addressBooks",
+    "compose",
+    "cookies",
+    "messagesDelete",
+    "messagesRead",
+    "notifications",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "scripts": ["src/background.js"],
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "ui/options.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_title": "Zimbra SOAP Connector",
+    "default_icon": "icons/icon.svg"
+  }
+}

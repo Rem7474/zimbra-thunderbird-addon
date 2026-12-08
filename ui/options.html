@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Zimbra SOAP Connector — Options</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img src="../icons/icon.svg" alt="">
+      <div>
+        <h1>Zimbra SOAP Connector</h1>
+        <p class="subtitle" id="versionSubtitle">Envoi SOAP &amp; Autocomplétion sans serveur local</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>1. Serveur Zimbra &amp; Identités</h2>
+
+      <div class="field">
+        <label class="field-label" for="zimbraUrl">Adresse du serveur Zimbra</label>
+        <div class="row">
+          <input type="url" id="zimbraUrl" placeholder="https://webmail.exemple.fr">
+          <button type="button" id="pingBtn">Tester la connexion</button>
+        </div>
+        <div id="pingStatus" class="status-msg"></div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="username">Identifiant Zimbra (optionnel)</label>
+        <input type="text" id="username" placeholder="Laisser vide pour utiliser l'adresse de l'identité sélectionnée">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Identités Thunderbird à envoyer via Zimbra SOAP</label>
+        <div id="identitiesList" class="identities-list"></div>
+        <p class="hint">Seules les identités cochées seront interceptées lors du clic sur « Envoyer ». Zimbra enregistre automatiquement une copie dans « Envoyés ».</p>
+      </div>
+
+      <div class="field">
+        <label class="checkbox-row">
+          <input type="checkbox" id="enableAutocomplete">
+          <span>Activer l'annuaire d'autocomplétion Zimbra (contacts personnels + GAL)</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="persistToken">
+          <span>Conserver le jeton temporaire (<code>authToken</code>) entre les redémarrages de Thunderbird (le mot de passe n'est <strong>jamais</strong> enregistré sur disque)</span>
+        </label>
+      </div>
+
+      <div class="row">
+        <button type="button" id="saveBtn" class="primary">Enregistrer</button>
+        <span id="saveStatus" class="status-msg"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Session Zimbra (zéro mot de passe sur disque)</h2>
+      <div class="field row">
+        <span>État :</span>
+        <span id="authBadge" class="badge warn">Non connecté</span>
+        <span id="authMeta" class="hint"></span>
+      </div>
+
+      <div class="field row" id="loginFormRow">
+        <input type="password" id="loginPassword" placeholder="Mot de passe Zimbra (utilisé uniquement pour obtenir un authToken)">
+        <button type="button" id="loginBtn" class="primary">Se connecter</button>
+        <button type="button" id="logoutBtn">Déconnecter</button>
+      </div>
+      <div id="authStatusMsg" class="status-msg"></div>
+
+      <div class="field" style="margin-top: 14px;">
+        <label class="field-label" for="acQuery">Tester l'autocomplétion SOAP</label>
+        <div class="row">
+          <input type="text" id="acQuery" placeholder="Taper au moins 2 caractères (ex: dup)">
+          <button type="button" id="acTestBtn">Rechercher</button>
+        </div>
+        <div id="acResults" class="hint" style="margin-top: 6px;"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+        <h2 style="margin: 0;">3. Journal (session en cours)</h2>
+        <div class="row">
+          <button type="button" id="refreshLogsBtn">Actualiser</button>
+          <button type="button" id="clearLogsBtn">Effacer</button>
+        </div>
+      </div>
+      <div id="logBox" class="log-box"></div>
+    </section>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>
