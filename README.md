@@ -1,5 +1,10 @@
 # Zimbra SOAP Connector (Thunderbird Add-on)
 
+[![CI](https://github.com/Rem7474/zimbra-thunderbird-addon/actions/workflows/ci.yml/badge.svg)](https://github.com/Rem7474/zimbra-thunderbird-addon/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Rem7474/zimbra-thunderbird-addon/actions/workflows/codeql.yml/badge.svg)](https://github.com/Rem7474/zimbra-thunderbird-addon/actions/workflows/codeql.yml)
+[![Release](https://img.shields.io/github/v/release/Rem7474/zimbra-thunderbird-addon)](https://github.com/Rem7474/zimbra-thunderbird-addon/releases/latest)
+[![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](LICENSE)
+
 Extension Thunderbird (Manifest V3, JS pur, zéro dépendance) permettant d'**envoyer des e-mails** et d'**autocompléter les destinataires (contacts personnels + GAL)** directement via l'API SOAP de Zimbra — sans serveur SMTP/LDAP local, compatible Windows, macOS et Linux.
 
 ## Fonctionnalités
