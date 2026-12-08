@@ -58,3 +58,7 @@ npm test
 | `tests/*.test.js` | Suite de tests unitaires sans dépendance (`node --test`) |
 | `build.ps1` / `build.sh` | Packaging `.xpi` + `SHA256SUMS.txt` |
 | `.github/workflows/` | CI (`ci.yml`) et releases automatiques sur tag `v*` (`release.yml`) |
+
+## Licence
+
+Distribué sous licence [Mozilla Public License 2.0](LICENSE) (MPL-2.0).

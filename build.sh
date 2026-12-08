@@ -12,7 +12,7 @@ XPI_PATH="$OUT_DIR/$XPI_NAME"
 mkdir -p "$OUT_DIR"
 rm -f "$XPI_PATH"
 
-zip -r -9 "$XPI_PATH" manifest.json src ui icons
+zip -r -9 "$XPI_PATH" manifest.json LICENSE src ui icons
 
 if command -v sha256sum >/dev/null 2>&1; then
   (cd "$OUT_DIR" && sha256sum "$XPI_NAME" > SHA256SUMS.txt)

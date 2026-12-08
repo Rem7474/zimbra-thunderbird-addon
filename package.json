@@ -1,6 +1,7 @@
 {
   "name": "zimbra-thunderbird-addon",
   "version": "1.0.0",
+  "license": "MPL-2.0",
   "private": true,
   "type": "module",
   "scripts": {
