@@ -1,0 +1,263 @@
+{
+  "extName": {
+    "message": "Zimbra SOAP Connector"
+  },
+  "extDescription": {
+    "message": "Send mail and autocomplete contacts directly through the Zimbra SOAP API, with no local SMTP/LDAP proxy."
+  },
+  "actionTitle": {
+    "message": "Zimbra SOAP Connector"
+  },
+  "badgeNotConfigured": {
+    "message": "Zimbra SOAP Connector — not configured"
+  },
+  "badgeConnected": {
+    "message": "Zimbra SOAP Connector — connected ($p0$)",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeLoginRequired": {
+    "message": "Zimbra SOAP Connector — sign-in required"
+  },
+  "addressBookName": {
+    "message": "Zimbra directory"
+  },
+  "notifSentTitle": {
+    "message": "Mail sent via Zimbra"
+  },
+  "notifSendFailedTitle": {
+    "message": "Zimbra SOAP — Send failed"
+  },
+  "notifNoSubject": {
+    "message": "(no subject)"
+  },
+  "notifNoUsername": {
+    "message": "Zimbra login not found for this identity."
+  },
+  "errNoPermission": {
+    "message": "Permission to access $p0$ was not granted. Open the add-on options and save the settings again.",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "optPageTitle": {
+    "message": "Zimbra SOAP Connector — Options"
+  },
+  "optSubtitle": {
+    "message": "v$p0$ — Send mail and autocomplete via Zimbra SOAP, no local server",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "optServerHeading": {
+    "message": "1. Zimbra server & identities"
+  },
+  "optServerUrlLabel": {
+    "message": "Zimbra server address (HTTPS)"
+  },
+  "optServerUrlPlaceholder": {
+    "message": "https://webmail.example.com"
+  },
+  "optServerUrlHint": {
+    "message": "Only encrypted connections are accepted: http:// addresses are automatically upgraded to https://."
+  },
+  "optPing": {
+    "message": "Test connection"
+  },
+  "optPingBusy": {
+    "message": "Testing…"
+  },
+  "optPingNeedUrl": {
+    "message": "Enter a Zimbra server address."
+  },
+  "optPingOk": {
+    "message": "Zimbra server reachable ($p0$ ms).",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "optUsernameLabel": {
+    "message": "Zimbra login (optional)"
+  },
+  "optUsernamePlaceholder": {
+    "message": "Leave empty to use the email address of the selected identity"
+  },
+  "optIdentitiesLabel": {
+    "message": "Thunderbird identities to send through Zimbra SOAP"
+  },
+  "optIdentitiesHint": {
+    "message": "Only checked identities are intercepted when you click “Send”. Zimbra automatically saves a copy in “Sent”."
+  },
+  "optNoIdentities": {
+    "message": "No Thunderbird identity found."
+  },
+  "optAutocompleteLabel": {
+    "message": "Enable the Zimbra autocomplete directory (personal contacts + GAL)"
+  },
+  "optPersistLabel": {
+    "message": "Keep the temporary auth token between Thunderbird restarts (your password is never stored on disk)"
+  },
+  "optSave": {
+    "message": "Save"
+  },
+  "optSaved": {
+    "message": "Settings saved."
+  },
+  "optError": {
+    "message": "Error: $p0$",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "optPermissionDenied": {
+    "message": "Access to this Zimbra server was refused. The add-on needs it to send mail and search contacts."
+  },
+  "optSessionHeading": {
+    "message": "2. Zimbra session (no password on disk)"
+  },
+  "optStateLabel": {
+    "message": "Status:"
+  },
+  "optNotConnected": {
+    "message": "Not signed in"
+  },
+  "optConnected": {
+    "message": "Signed in"
+  },
+  "optTarget": {
+    "message": "Target account: $p0$",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSelectIdentity": {
+    "message": "Select an identity"
+  },
+  "optExpires": {
+    "message": "$p0$ · expires $p1$ ($p2$)",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      },
+      "p1": {
+        "content": "$2"
+      },
+      "p2": {
+        "content": "$3"
+      }
+    }
+  },
+  "optWhereMemory": {
+    "message": "memory only"
+  },
+  "optWherePersistent": {
+    "message": "persistent token"
+  },
+  "optPasswordPlaceholder": {
+    "message": "Zimbra password (only used to obtain a temporary token)"
+  },
+  "optLoginBtn": {
+    "message": "Sign in"
+  },
+  "optLogoutBtn": {
+    "message": "Sign out"
+  },
+  "optNeedPassword": {
+    "message": "Enter your Zimbra password."
+  },
+  "optAuthBusy": {
+    "message": "Signing in…"
+  },
+  "optLoginOk": {
+    "message": "Signed in. Your password was not saved."
+  },
+  "optLoginFail": {
+    "message": "Sign-in failed: $p0$",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "optLoggedOut": {
+    "message": "Session cleared."
+  },
+  "optAcLabel": {
+    "message": "Test SOAP autocomplete"
+  },
+  "optAcPlaceholder": {
+    "message": "Type at least 2 characters (e.g. smi)"
+  },
+  "optAcSearch": {
+    "message": "Search"
+  },
+  "optAcMin": {
+    "message": "Enter at least 2 characters."
+  },
+  "optAcBusy": {
+    "message": "Searching…"
+  },
+  "optAcNone": {
+    "message": "No contact found."
+  },
+  "optLogHeading": {
+    "message": "3. Log (current session)"
+  },
+  "optRefresh": {
+    "message": "Refresh"
+  },
+  "optClear": {
+    "message": "Clear"
+  },
+  "optLogEmpty": {
+    "message": "(no events)"
+  },
+  "loginPageTitle": {
+    "message": "Zimbra sign-in"
+  },
+  "loginHeading": {
+    "message": "Zimbra SOAP sign-in"
+  },
+  "loginServer": {
+    "message": "Server: $p0$",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "loginServerUnknown": {
+    "message": "Zimbra server"
+  },
+  "loginUserLabel": {
+    "message": "Login"
+  },
+  "loginPassLabel": {
+    "message": "Password"
+  },
+  "loginHint": {
+    "message": "Your password is never written to disk: only a temporary Zimbra token is kept in memory."
+  },
+  "loginCancel": {
+    "message": "Cancel"
+  },
+  "loginSubmit": {
+    "message": "Sign in"
+  },
+  "loginFailed": {
+    "message": "Authentication failed."
+  }
+}

@@ -21,6 +21,14 @@ describe("zimbra helpers", () => {
     assert.equal(normalizeBaseUrl("   "), "");
   });
 
+  it("upgrades http:// to https:// except on loopback, and refuses other schemes", () => {
+    assert.equal(normalizeBaseUrl("http://mail.example.com/"), "https://mail.example.com");
+    assert.equal(normalizeBaseUrl("HTTP://mail.example.com:8443"), "https://mail.example.com:8443");
+    assert.equal(normalizeBaseUrl("http://127.0.0.1:7071"), "http://127.0.0.1:7071");
+    assert.equal(normalizeBaseUrl("ftp://mail.example.com"), "");
+    assert.equal(normalizeBaseUrl("ws://mail.example.com"), "");
+  });
+
   it("parses RFC 5322 addresses", () => {
     assert.deepEqual(parseAddress("alice@example.com"), { a: "alice@example.com" });
     assert.deepEqual(parseAddress("Alice Dupont <alice@example.com>"), {

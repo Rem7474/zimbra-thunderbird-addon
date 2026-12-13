@@ -1,3 +1,8 @@
+import { applyI18n, t } from "../src/i18n.js";
+
+applyI18n();
+document.title = t("loginPageTitle");
+
 const params = new URLSearchParams(window.location.search);
 const baseUrl = params.get("baseUrl") || "";
 const initialUsername = params.get("username") || "";
@@ -10,7 +15,7 @@ const submitBtn = document.getElementById("submitBtn");
 const cancelBtn = document.getElementById("cancelBtn");
 const loginForm = document.getElementById("loginForm");
 
-serverInfo.textContent = baseUrl ? `Serveur : ${baseUrl}` : "Serveur Zimbra";
+serverInfo.textContent = baseUrl ? t("loginServer", baseUrl) : t("loginServerUnknown");
 usernameInput.value = initialUsername;
 
 loginForm.addEventListener("submit", async (e) => {
@@ -27,7 +32,7 @@ loginForm.addEventListener("submit", async (e) => {
     });
     window.close();
   } catch (err) {
-    errorMsg.textContent = err.message || "Échec de l'authentification.";
+    errorMsg.textContent = err.message || t("loginFailed");
     submitBtn.disabled = false;
     passwordInput.focus();
     passwordInput.select();

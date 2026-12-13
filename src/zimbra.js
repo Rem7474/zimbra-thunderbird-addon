@@ -18,15 +18,34 @@ export class SoapFaultError extends Error {
   }
 }
 
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/**
+ * Normalizes the user-entered Zimbra URL. Traffic is always encrypted:
+ * http:// is upgraded to https:// (except for loopback addresses, used for local testing),
+ * and any other scheme is refused (empty string returned).
+ */
 export function normalizeBaseUrl(raw) {
   const trimmed = String(raw || "").trim().replace(/\/+$/, "");
   if (!trimmed) {
     return "";
   }
-  if (!/^https?:\/\//i.test(trimmed)) {
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) {
     return `https://${trimmed}`;
   }
-  return trimmed;
+  let url;
+  try {
+    url = new URL(trimmed);
+  } catch {
+    return "";
+  }
+  if (url.protocol === "https:") {
+    return trimmed;
+  }
+  if (url.protocol === "http:") {
+    return LOOPBACK_HOSTS.has(url.hostname) ? trimmed : `https://${trimmed.slice("http://".length)}`;
+  }
+  return "";
 }
 
 function makeTimeoutSignal(ms) {
@@ -39,7 +58,7 @@ function makeTimeoutSignal(ms) {
 export async function soapCall(baseUrl, token, body, { timeoutMs = SOAP_TIMEOUT_MS } = {}) {
   const base = normalizeBaseUrl(baseUrl);
   if (!base) {
-    throw new Error("Adresse du serveur Zimbra non configurée.");
+    throw new Error("Zimbra server URL is missing or not supported (HTTPS required).");
   }
 
   const hdr = { _jsns: "urn:zimbra" };
@@ -60,20 +79,20 @@ export async function soapCall(baseUrl, token, body, { timeoutMs = SOAP_TIMEOUT_
     });
   } catch (err) {
     if (err?.name === "TimeoutError" || err?.name === "AbortError") {
-      throw new Error("Délai d'attente dépassé lors de la connexion à Zimbra.");
+      throw new Error("Timed out while contacting Zimbra.");
     }
-    throw new Error(`Serveur Zimbra inaccessible : ${err.message}`);
+    throw new Error(`Zimbra server unreachable: ${err.message}`);
   }
 
   let data;
   try {
     data = await response.json();
   } catch {
-    throw new Error(`Réponse non-Zimbra (HTTP ${response.status})`);
+    throw new Error(`Not a Zimbra response (HTTP ${response.status})`);
   }
 
   if (!data || !data.Body) {
-    throw new Error(`Réponse SOAP invalide (HTTP ${response.status})`);
+    throw new Error(`Invalid SOAP response (HTTP ${response.status})`);
   }
 
   const fault = data.Body.Fault;
@@ -115,7 +134,7 @@ export async function zimbraAuth(baseUrl, username, password) {
   const tokens = Array.isArray(ar.authToken) ? ar.authToken : [];
   const token = tokens[0]?._content || "";
   if (!token) {
-    throw new Error("authToken absent de la réponse Zimbra.");
+    throw new Error("authToken missing from the Zimbra response.");
   }
 
   const lifetimeMs = Number(ar.lifetime) > 0 ? Number(ar.lifetime) : 3600 * 1000;
@@ -259,19 +278,19 @@ export async function uploadAttachment(baseUrl, token, file) {
     });
   } catch (err) {
     if (err?.name === "TimeoutError" || err?.name === "AbortError") {
-      throw new Error(`Délai dépassé lors de l'envoi de la pièce jointe « ${filename} ».`);
+      throw new Error(`Timed out while uploading attachment "${filename}".`);
     }
-    throw new Error(`Erreur réseau lors de l'upload de « ${filename} » : ${err.message}`);
+    throw new Error(`Network error while uploading "${filename}": ${err.message}`);
   }
 
   const text = await response.text();
   if (!text.startsWith("200,")) {
-    throw new Error(`Upload refusé (HTTP ${response.status}): ${text.slice(0, 200)}`);
+    throw new Error(`Upload refused (HTTP ${response.status}): ${text.slice(0, 200)}`);
   }
 
   const match = text.match(/'([^']*)'\s*$/);
   if (!match || !match[1]) {
-    throw new Error(`aid introuvable dans la réponse d'upload: ${text.slice(0, 200)}`);
+    throw new Error(`aid not found in upload response: ${text.slice(0, 200)}`);
   }
 
   return match[1];
@@ -369,7 +388,7 @@ export async function zimbraSendMessage(baseUrl, token, msg) {
   pushList(msg.replyTo, "r");
 
   if (recipients.filter((r) => r.t === "t" || r.t === "c" || r.t === "b").length === 0) {
-    throw new Error("Aucun destinataire valide.");
+    throw new Error("No valid recipient.");
   }
 
   let mp;

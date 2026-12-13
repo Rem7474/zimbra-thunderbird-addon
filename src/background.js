@@ -15,6 +15,8 @@ import {
   withZimbraAuth,
 } from "./auth.js";
 import { resolveRecipients } from "./recipients.js";
+import { hasHostPermission } from "./permissions.js";
+import { t } from "./i18n.js";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 500;
@@ -48,6 +50,19 @@ function setCachedContacts(key, contacts) {
     contacts,
     expiresAt: Date.now() + CACHE_TTL_MS,
   });
+}
+
+/** Throws a user-readable error if the user has not granted access to the Zimbra host. */
+async function ensureHostPermission(baseUrl) {
+  let granted = false;
+  try {
+    granted = await hasHostPermission(baseUrl);
+  } catch {
+    granted = false;
+  }
+  if (!granted) {
+    throw new Error(t("errNoPermission", normalizeBaseUrl(baseUrl) || baseUrl));
+  }
 }
 
 async function listAllIdentities() {
@@ -97,18 +112,18 @@ async function updateBadge() {
     const username = await resolveUsername(config);
     if (!config.zimbraUrl || !username) {
       await browser.action.setBadgeText({ text: "" });
-      await browser.action.setTitle({ title: "Zimbra SOAP Connector — Non configuré" });
+      await browser.action.setTitle({ title: t("badgeNotConfigured") });
       return;
     }
     const status = await getTokenStatus(config.zimbraUrl, username, config.persistToken);
     if (status.authenticated) {
       await browser.action.setBadgeText({ text: "✓" });
       await browser.action.setBadgeBackgroundColor({ color: "#15803d" });
-      await browser.action.setTitle({ title: `Zimbra SOAP Connector — Connecté (${username})` });
+      await browser.action.setTitle({ title: t("badgeConnected", username) });
     } else {
       await browser.action.setBadgeText({ text: "!" });
       await browser.action.setBadgeBackgroundColor({ color: "#d97706" });
-      await browser.action.setTitle({ title: "Zimbra SOAP Connector — Connexion requise" });
+      await browser.action.setTitle({ title: t("badgeLoginRequired") });
     }
   } catch {
     // Ignore badge update errors
@@ -146,17 +161,20 @@ browser.compose.onBeforeSend.addListener(async (tab, details) => {
     return {};
   }
 
+  const noSubject = t("notifNoSubject");
   const username = await resolveUsername(config, details.identityId);
   if (!username) {
-    const msg = "Identifiant Zimbra introuvable pour cette identité.";
+    const msg = t("notifNoUsername");
     await appendLog("error", msg);
-    await notify("Zimbra SOAP — Erreur d'envoi", msg);
+    await notify(t("notifSendFailedTitle"), msg);
     return { cancel: true };
   }
 
-  await appendLog("info", `Interception de l'envoi (${username}) : "${details.subject || "(sans objet)"}"`);
+  await appendLog("info", `Intercepted send (${username}): "${details.subject || noSubject}"`);
 
   try {
+    await ensureHostPermission(config.zimbraUrl);
+
     const [to, cc, bcc, replyTo, attachmentInfos] = await Promise.all([
       resolveRecipients(details.to),
       resolveRecipients(details.cc),
@@ -189,7 +207,7 @@ browser.compose.onBeforeSend.addListener(async (tab, details) => {
         const full = await browser.messages.getFull(details.relatedMessageId);
         inReplyTo = full?.headers?.["message-id"]?.[0] || "";
       } catch (err) {
-        await appendLog("warn", "Impossible de lire le Message-ID du message parent", err.message);
+        await appendLog("warn", "Could not read the parent Message-ID", err.message);
       }
     }
 
@@ -219,35 +237,35 @@ browser.compose.onBeforeSend.addListener(async (tab, details) => {
     await updateBadge();
     await appendLog(
       "info",
-      `Mail envoyé via Zimbra à ${[...to, ...cc, ...bcc].length} destinataire(s), ${attachments.length} pièce(s) jointe(s).`
+      `Mail sent via Zimbra to ${[...to, ...cc, ...bcc].length} recipient(s), ${attachments.length} attachment(s).`
     );
-    await notify("Mail envoyé via Zimbra", details.subject || "(sans objet)");
+    await notify(t("notifSentTitle"), details.subject || noSubject);
 
     if (details.type === "draft" && details.relatedMessageId && browser.messages?.delete) {
       try {
         await browser.messages.delete([details.relatedMessageId], true);
-        await appendLog("info", "Brouillon source supprimé après envoi.");
+        await appendLog("info", "Source draft deleted after sending.");
       } catch (err) {
-        await appendLog("warn", "Impossible de supprimer le brouillon source", err.message);
+        await appendLog("warn", "Could not delete the source draft", err.message);
       }
     }
 
     try {
       await browser.compose.setComposeDetails(tab.id, { isModified: false });
     } catch (err) {
-      await appendLog("warn", "setComposeDetails(isModified: false) non supporté", err.message);
+      await appendLog("warn", "setComposeDetails(isModified: false) not supported", err.message);
     }
 
     setTimeout(() => {
       browser.tabs.remove(tab.id).catch((err) => {
-        appendLog("warn", "Impossible de fermer l'onglet de rédaction", err.message);
+        appendLog("warn", "Could not close the compose tab", err.message);
       });
     }, 50);
 
     return { cancel: true };
   } catch (err) {
-    await appendLog("error", "Échec de l'envoi via Zimbra", err.message);
-    await notify("Zimbra SOAP — Échec d'envoi", err.message);
+    await appendLog("error", "Sending via Zimbra failed", err.message);
+    await notify(t("notifSendFailedTitle"), err.message);
     await updateBadge();
     return { cancel: true };
   }
@@ -279,6 +297,7 @@ browser.addressBooks.provider.onSearchRequest.addListener(
     }
 
     try {
+      await ensureHostPermission(config.zimbraUrl);
       const contacts = await withZimbraAuth(
         config.zimbraUrl,
         username,
@@ -295,22 +314,19 @@ browser.addressBooks.provider.onSearchRequest.addListener(
         LastName: c.lastName,
       }));
       setCachedContacts(cacheKey, results);
-      await appendLog("info", `Autocomplétion "${query}" : ${results.length} résultat(s)`);
+      await appendLog("info", `Autocomplete "${query}": ${results.length} result(s)`);
       return { isCompleteResult: true, results };
     } catch (err) {
       if (!loggedUnauthAutocomplete) {
         loggedUnauthAutocomplete = true;
-        await appendLog(
-          "warn",
-          `Autocomplétion inactive (${err.message}). Connectez-vous dans les options de l'extension.`
-        );
+        await appendLog("warn", `Autocomplete inactive (${err.message}). Sign in from the add-on options.`);
         await updateBadge();
       }
       return { isCompleteResult: true, results: [] };
     }
   },
   {
-    addressBookName: "Annuaire Zimbra",
+    addressBookName: t("addressBookName"),
     isSecure: true,
   }
 );
@@ -321,8 +337,8 @@ browser.action.onClicked.addListener(() => {
   browser.runtime.openOptionsPage();
 });
 
-browser.runtime.onMessage.addListener(async (msg) => {
-  switch (msg?.type) {
+async function handleMessage(msg) {
+  switch (msg.type) {
     case "getState": {
       const config = await getConfig();
       const identities = await listAllIdentities();
@@ -331,8 +347,7 @@ browser.runtime.onMessage.addListener(async (msg) => {
         ? await getTokenStatus(config.zimbraUrl, username, config.persistToken)
         : { authenticated: false, expiresAt: 0, storage: null };
       const logs = await getLogs();
-      const version = browser.runtime.getManifest().version;
-      return { config, identities, resolvedUsername: username, authStatus, logs, version };
+      return { config, identities, resolvedUsername: username, authStatus, logs };
     }
 
     case "saveConfig": {
@@ -353,13 +368,14 @@ browser.runtime.onMessage.addListener(async (msg) => {
         await clearPersistedTokens();
       }
       await updateBadge();
-      await appendLog("info", `Configuration enregistrée (${next.zimbraUrl || "URL vide"})`);
+      await appendLog("info", `Settings saved (${next.zimbraUrl || "empty URL"})`);
       return { ok: true, config: next };
     }
 
     case "pingZimbra": {
+      await ensureHostPermission(msg.zimbraUrl);
       const res = await pingZimbra(msg.zimbraUrl);
-      await appendLog("info", `Ping Zimbra OK (${res.latencyMs} ms)`);
+      await appendLog("info", `Zimbra ping OK (${res.latencyMs} ms)`);
       return { ok: true, ...res };
     }
 
@@ -368,8 +384,9 @@ browser.runtime.onMessage.addListener(async (msg) => {
       const baseUrl = normalizeBaseUrl(msg.baseUrl || config.zimbraUrl);
       const username = String(msg.username || (await resolveUsername(config))).trim();
       if (!baseUrl || !username || !msg.password) {
-        throw new Error("URL Zimbra, identifiant et mot de passe requis.");
+        throw new Error("Zimbra URL, login and password are required.");
       }
+      await ensureHostPermission(baseUrl);
       const persist = msg.persistToken !== undefined ? Boolean(msg.persistToken) : config.persistToken;
       const res = await loginWithPassword(baseUrl, username, msg.password, persist);
       loggedUnauthAutocomplete = false;
@@ -388,13 +405,14 @@ browser.runtime.onMessage.addListener(async (msg) => {
       await clearToken(config.zimbraUrl);
       clearAutocompleteCache();
       await updateBadge();
-      await appendLog("info", "Session Zimbra déconnectée (jeton effacé).");
+      await appendLog("info", "Zimbra session signed out (token cleared).");
       return { ok: true };
     }
 
     case "testAutocomplete": {
       const config = await getConfig();
       const username = await resolveUsername(config);
+      await ensureHostPermission(config.zimbraUrl);
       const contacts = await withZimbraAuth(
         config.zimbraUrl,
         username,
@@ -413,7 +431,27 @@ browser.runtime.onMessage.addListener(async (msg) => {
     default:
       return undefined;
   }
+}
+
+const HANDLED_MESSAGE_TYPES = new Set([
+  "getState",
+  "saveConfig",
+  "pingZimbra",
+  "login",
+  "cancelLogin",
+  "logout",
+  "testAutocomplete",
+  "clearLogs",
+]);
+
+// Not an async function on purpose: returning a Promise claims the response for every
+// message, including those meant for other listeners. We only answer our own messages.
+browser.runtime.onMessage.addListener((msg) => {
+  if (!msg || !HANDLED_MESSAGE_TYPES.has(msg.type)) {
+    return false;
+  }
+  return handleMessage(msg);
 });
 
 updateBadge();
-appendLog("info", `Zimbra SOAP Connector v${browser.runtime.getManifest().version} prêt.`);
+appendLog("info", `Zimbra SOAP Connector v${browser.runtime.getManifest().version} ready.`);

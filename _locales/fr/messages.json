@@ -1,0 +1,263 @@
+{
+  "extName": {
+    "message": "Zimbra SOAP Connector"
+  },
+  "extDescription": {
+    "message": "Envoi de mails et autocomplétion des contacts directement via l'API SOAP de Zimbra, sans proxy SMTP/LDAP local."
+  },
+  "actionTitle": {
+    "message": "Zimbra SOAP Connector"
+  },
+  "badgeNotConfigured": {
+    "message": "Zimbra SOAP Connector — non configuré"
+  },
+  "badgeConnected": {
+    "message": "Zimbra SOAP Connector — connecté ($p0$)",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeLoginRequired": {
+    "message": "Zimbra SOAP Connector — connexion requise"
+  },
+  "addressBookName": {
+    "message": "Annuaire Zimbra"
+  },
+  "notifSentTitle": {
+    "message": "Mail envoyé via Zimbra"
+  },
+  "notifSendFailedTitle": {
+    "message": "Zimbra SOAP — Échec d'envoi"
+  },
+  "notifNoSubject": {
+    "message": "(sans objet)"
+  },
+  "notifNoUsername": {
+    "message": "Identifiant Zimbra introuvable pour cette identité."
+  },
+  "errNoPermission": {
+    "message": "L'accès à $p0$ n'a pas été autorisé. Ouvrez les options du module et enregistrez à nouveau les paramètres.",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "optPageTitle": {
+    "message": "Zimbra SOAP Connector — Options"
+  },
+  "optSubtitle": {
+    "message": "v$p0$ — Envoi et autocomplétion via Zimbra SOAP, sans serveur local",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "optServerHeading": {
+    "message": "1. Serveur Zimbra et identités"
+  },
+  "optServerUrlLabel": {
+    "message": "Adresse du serveur Zimbra (HTTPS)"
+  },
+  "optServerUrlPlaceholder": {
+    "message": "https://webmail.exemple.fr"
+  },
+  "optServerUrlHint": {
+    "message": "Seules les connexions chiffrées sont acceptées : les adresses http:// sont automatiquement converties en https://."
+  },
+  "optPing": {
+    "message": "Tester la connexion"
+  },
+  "optPingBusy": {
+    "message": "Test en cours…"
+  },
+  "optPingNeedUrl": {
+    "message": "Indiquez une adresse Zimbra."
+  },
+  "optPingOk": {
+    "message": "Serveur Zimbra joignable ($p0$ ms).",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "optUsernameLabel": {
+    "message": "Identifiant Zimbra (optionnel)"
+  },
+  "optUsernamePlaceholder": {
+    "message": "Laisser vide pour utiliser l'adresse de l'identité sélectionnée"
+  },
+  "optIdentitiesLabel": {
+    "message": "Identités Thunderbird à envoyer via Zimbra SOAP"
+  },
+  "optIdentitiesHint": {
+    "message": "Seules les identités cochées sont interceptées lors du clic sur « Envoyer ». Zimbra enregistre automatiquement une copie dans « Envoyés »."
+  },
+  "optNoIdentities": {
+    "message": "Aucune identité Thunderbird détectée."
+  },
+  "optAutocompleteLabel": {
+    "message": "Activer l'annuaire d'autocomplétion Zimbra (contacts personnels + GAL)"
+  },
+  "optPersistLabel": {
+    "message": "Conserver le jeton temporaire entre les redémarrages de Thunderbird (le mot de passe n'est jamais enregistré sur disque)"
+  },
+  "optSave": {
+    "message": "Enregistrer"
+  },
+  "optSaved": {
+    "message": "Configuration enregistrée."
+  },
+  "optError": {
+    "message": "Erreur : $p0$",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "optPermissionDenied": {
+    "message": "L'accès à ce serveur Zimbra a été refusé. Le module en a besoin pour envoyer des mails et rechercher des contacts."
+  },
+  "optSessionHeading": {
+    "message": "2. Session Zimbra (aucun mot de passe sur disque)"
+  },
+  "optStateLabel": {
+    "message": "État :"
+  },
+  "optNotConnected": {
+    "message": "Non connecté"
+  },
+  "optConnected": {
+    "message": "Connecté"
+  },
+  "optTarget": {
+    "message": "Compte cible : $p0$",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSelectIdentity": {
+    "message": "Sélectionnez une identité"
+  },
+  "optExpires": {
+    "message": "$p0$ · expire le $p1$ ($p2$)",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      },
+      "p1": {
+        "content": "$2"
+      },
+      "p2": {
+        "content": "$3"
+      }
+    }
+  },
+  "optWhereMemory": {
+    "message": "mémoire uniquement"
+  },
+  "optWherePersistent": {
+    "message": "jeton persistant"
+  },
+  "optPasswordPlaceholder": {
+    "message": "Mot de passe Zimbra (utilisé uniquement pour obtenir un jeton temporaire)"
+  },
+  "optLoginBtn": {
+    "message": "Se connecter"
+  },
+  "optLogoutBtn": {
+    "message": "Déconnecter"
+  },
+  "optNeedPassword": {
+    "message": "Saisissez votre mot de passe Zimbra."
+  },
+  "optAuthBusy": {
+    "message": "Authentification en cours…"
+  },
+  "optLoginOk": {
+    "message": "Connecté. Le mot de passe n'a pas été enregistré."
+  },
+  "optLoginFail": {
+    "message": "Échec : $p0$",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "optLoggedOut": {
+    "message": "Session effacée."
+  },
+  "optAcLabel": {
+    "message": "Tester l'autocomplétion SOAP"
+  },
+  "optAcPlaceholder": {
+    "message": "Taper au moins 2 caractères (ex : dup)"
+  },
+  "optAcSearch": {
+    "message": "Rechercher"
+  },
+  "optAcMin": {
+    "message": "Saisissez au moins 2 caractères."
+  },
+  "optAcBusy": {
+    "message": "Recherche…"
+  },
+  "optAcNone": {
+    "message": "Aucun contact trouvé."
+  },
+  "optLogHeading": {
+    "message": "3. Journal (session en cours)"
+  },
+  "optRefresh": {
+    "message": "Actualiser"
+  },
+  "optClear": {
+    "message": "Effacer"
+  },
+  "optLogEmpty": {
+    "message": "(aucun événement)"
+  },
+  "loginPageTitle": {
+    "message": "Connexion Zimbra"
+  },
+  "loginHeading": {
+    "message": "Connexion Zimbra SOAP"
+  },
+  "loginServer": {
+    "message": "Serveur : $p0$",
+    "placeholders": {
+      "p0": {
+        "content": "$1"
+      }
+    }
+  },
+  "loginServerUnknown": {
+    "message": "Serveur Zimbra"
+  },
+  "loginUserLabel": {
+    "message": "Identifiant"
+  },
+  "loginPassLabel": {
+    "message": "Mot de passe"
+  },
+  "loginHint": {
+    "message": "Le mot de passe n'est jamais écrit sur disque : seul le jeton temporaire Zimbra est conservé en mémoire."
+  },
+  "loginCancel": {
+    "message": "Annuler"
+  },
+  "loginSubmit": {
+    "message": "Se connecter"
+  },
+  "loginFailed": {
+    "message": "Échec de l'authentification."
+  }
+}

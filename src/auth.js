@@ -113,7 +113,7 @@ export async function clearPersistedTokens() {
 export async function loginWithPassword(baseUrl, username, password, persistToken) {
   const { token, expiresAt } = await zimbraAuth(baseUrl, username, password);
   await saveToken(baseUrl, username, token, expiresAt, persistToken);
-  await appendLog("info", `Authentification Zimbra réussie pour ${username}`);
+  await appendLog("info", `Zimbra sign-in succeeded for ${username}`);
   return { token, expiresAt };
 }
 
@@ -125,7 +125,7 @@ export function completeLoginPrompt(result) {
   }
 }
 
-export function cancelLoginPrompt(reason = "Connexion annulée par l'utilisateur.") {
+export function cancelLoginPrompt(reason = "Sign-in cancelled by the user.") {
   if (pendingLoginReject) {
     const reject = pendingLoginReject;
     cleanupLoginPrompt();
@@ -143,7 +143,7 @@ function cleanupLoginPrompt() {
 if (typeof browser !== "undefined" && browser.windows?.onRemoved) {
   browser.windows.onRemoved.addListener((windowId) => {
     if (pendingLoginWindowId !== null && windowId === pendingLoginWindowId) {
-      cancelLoginPrompt("Fenêtre de connexion fermée.");
+      cancelLoginPrompt("Sign-in window closed.");
     }
   });
 }
@@ -178,7 +178,7 @@ export async function promptForLogin(baseUrl, username) {
     });
     pendingLoginWindowId = win.id;
   } catch (err) {
-    cancelLoginPrompt(`Impossible d'ouvrir la fenêtre de connexion: ${err.message}`);
+    cancelLoginPrompt(`Could not open the sign-in window: ${err.message}`);
   }
 
   return pendingLoginPromise;
@@ -188,7 +188,7 @@ export async function withZimbraAuth(baseUrl, username, persistToken, { interact
   let status = await getTokenStatus(baseUrl, username, persistToken);
   if (!status.authenticated) {
     if (!interactive) {
-      throw new Error("Non authentifié auprès de Zimbra.");
+      throw new Error("Not signed in to Zimbra.");
     }
     const loginResult = await promptForLogin(baseUrl, username);
     status = { authenticated: true, token: loginResult.token, expiresAt: loginResult.expiresAt };
@@ -198,7 +198,7 @@ export async function withZimbraAuth(baseUrl, username, persistToken, { interact
     return await fn(status.token);
   } catch (err) {
     if (err instanceof SoapFaultError && err.isAuthExpired()) {
-      await appendLog("warn", "Jeton Zimbra expiré, réauthentification requise.");
+      await appendLog("warn", "Zimbra token expired, new sign-in required.");
       await clearToken(baseUrl, username);
       if (!interactive) {
         throw err;

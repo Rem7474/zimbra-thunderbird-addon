@@ -1,3 +1,9 @@
+import { applyI18n, t } from "../src/i18n.js";
+import { requestHostPermission } from "../src/permissions.js";
+
+applyI18n();
+document.title = t("optPageTitle");
+
 const els = {
   versionSubtitle: document.getElementById("versionSubtitle"),
   zimbraUrl: document.getElementById("zimbraUrl"),
@@ -28,10 +34,32 @@ function setStatus(el, text, kind = "") {
   el.className = `status-msg ${kind}`.trim();
 }
 
+/**
+ * Asks the user for access to the single Zimbra host (optional host permission).
+ * Must be the first awaited call of a click handler to keep the user gesture.
+ */
+async function ensureHostAccess(url) {
+  try {
+    return await requestHostPermission(url);
+  } catch (err) {
+    throw new Error(err.message);
+  }
+}
+
+function currentConfig() {
+  return {
+    zimbraUrl: els.zimbraUrl.value.trim(),
+    username: els.username.value.trim(),
+    enabledIdentityIds: getSelectedIdentityIds(),
+    enableAutocomplete: els.enableAutocomplete.checked,
+    persistToken: els.persistToken.checked,
+  };
+}
+
 function renderLogs(logs) {
   els.logBox.replaceChildren();
   if (!logs || logs.length === 0) {
-    els.logBox.textContent = "(aucun événement)";
+    els.logBox.textContent = t("optLogEmpty");
     return;
   }
   for (const entry of logs) {
@@ -47,15 +75,15 @@ function renderLogs(logs) {
 
 function renderAuthStatus(authStatus, resolvedUsername) {
   if (authStatus?.authenticated) {
-    els.authBadge.textContent = "Connecté";
+    els.authBadge.textContent = t("optConnected");
     els.authBadge.className = "badge ok";
     const exp = new Date(authStatus.expiresAt).toLocaleString();
-    const where = authStatus.storage === "local" ? "jeton persistant" : "mémoire uniquement";
-    els.authMeta.textContent = `${resolvedUsername} · expire le ${exp} (${where})`;
+    const where = authStatus.storage === "local" ? t("optWherePersistent") : t("optWhereMemory");
+    els.authMeta.textContent = t("optExpires", resolvedUsername, exp, where);
   } else {
-    els.authBadge.textContent = "Non connecté";
+    els.authBadge.textContent = t("optNotConnected");
     els.authBadge.className = "badge warn";
-    els.authMeta.textContent = resolvedUsername ? `Compte cible : ${resolvedUsername}` : "Sélectionnez une identité";
+    els.authMeta.textContent = resolvedUsername ? t("optTarget", resolvedUsername) : t("optSelectIdentity");
   }
 }
 
@@ -64,7 +92,7 @@ function renderIdentities(identities, enabledIds) {
   if (!identities || identities.length === 0) {
     const p = document.createElement("p");
     p.className = "hint";
-    p.textContent = "Aucune identité Thunderbird détectée.";
+    p.textContent = t("optNoIdentities");
     els.identitiesList.appendChild(p);
     return;
   }
@@ -94,9 +122,7 @@ function getSelectedIdentityIds() {
 
 async function loadState() {
   const state = await browser.runtime.sendMessage({ type: "getState" });
-  if (state.version && els.versionSubtitle) {
-    els.versionSubtitle.textContent = `v${state.version} — Envoi SOAP & Autocomplétion sans serveur local`;
-  }
+  els.versionSubtitle.textContent = t("optSubtitle", browser.runtime.getManifest().version);
   els.zimbraUrl.value = state.config.zimbraUrl || "";
   els.username.value = state.config.username || "";
   els.enableAutocomplete.checked = Boolean(state.config.enableAutocomplete);
@@ -109,16 +135,19 @@ async function loadState() {
 els.pingBtn.addEventListener("click", async () => {
   const url = els.zimbraUrl.value.trim();
   if (!url) {
-    setStatus(els.pingStatus, "Indiquez une adresse Zimbra.", "err");
+    setStatus(els.pingStatus, t("optPingNeedUrl"), "err");
     return;
   }
   els.pingBtn.disabled = true;
-  setStatus(els.pingStatus, "Test en cours…");
+  setStatus(els.pingStatus, t("optPingBusy"));
   try {
+    if (!(await ensureHostAccess(url))) {
+      throw new Error(t("optPermissionDenied"));
+    }
     const res = await browser.runtime.sendMessage({ type: "pingZimbra", zimbraUrl: url });
-    setStatus(els.pingStatus, `Serveur Zimbra joignable (${res.latencyMs} ms).`, "ok");
+    setStatus(els.pingStatus, t("optPingOk", res.latencyMs), "ok");
   } catch (err) {
-    setStatus(els.pingStatus, `Erreur : ${err.message}`, "err");
+    setStatus(els.pingStatus, t("optError", err.message), "err");
   } finally {
     els.pingBtn.disabled = false;
     await loadState();
@@ -129,19 +158,14 @@ els.saveBtn.addEventListener("click", async () => {
   els.saveBtn.disabled = true;
   setStatus(els.saveStatus, "");
   try {
-    await browser.runtime.sendMessage({
-      type: "saveConfig",
-      config: {
-        zimbraUrl: els.zimbraUrl.value.trim(),
-        username: els.username.value.trim(),
-        enabledIdentityIds: getSelectedIdentityIds(),
-        enableAutocomplete: els.enableAutocomplete.checked,
-        persistToken: els.persistToken.checked,
-      },
-    });
-    setStatus(els.saveStatus, "Configuration enregistrée.", "ok");
+    const cfg = currentConfig();
+    if (cfg.zimbraUrl && !(await ensureHostAccess(cfg.zimbraUrl))) {
+      throw new Error(t("optPermissionDenied"));
+    }
+    await browser.runtime.sendMessage({ type: "saveConfig", config: cfg });
+    setStatus(els.saveStatus, t("optSaved"), "ok");
   } catch (err) {
-    setStatus(els.saveStatus, `Erreur : ${err.message}`, "err");
+    setStatus(els.saveStatus, t("optError", err.message), "err");
   } finally {
     els.saveBtn.disabled = false;
     await loadState();
@@ -151,30 +175,22 @@ els.saveBtn.addEventListener("click", async () => {
 els.loginBtn.addEventListener("click", async () => {
   const password = els.loginPassword.value;
   if (!password) {
-    setStatus(els.authStatusMsg, "Saisissez votre mot de passe Zimbra.", "err");
+    setStatus(els.authStatusMsg, t("optNeedPassword"), "err");
     return;
   }
   els.loginBtn.disabled = true;
-  setStatus(els.authStatusMsg, "Authentification en cours…");
+  setStatus(els.authStatusMsg, t("optAuthBusy"));
   try {
-    await browser.runtime.sendMessage({
-      type: "saveConfig",
-      config: {
-        zimbraUrl: els.zimbraUrl.value.trim(),
-        username: els.username.value.trim(),
-        enabledIdentityIds: getSelectedIdentityIds(),
-        enableAutocomplete: els.enableAutocomplete.checked,
-        persistToken: els.persistToken.checked,
-      },
-    });
-    await browser.runtime.sendMessage({
-      type: "login",
-      password,
-    });
+    const cfg = currentConfig();
+    if (!(await ensureHostAccess(cfg.zimbraUrl))) {
+      throw new Error(t("optPermissionDenied"));
+    }
+    await browser.runtime.sendMessage({ type: "saveConfig", config: cfg });
+    await browser.runtime.sendMessage({ type: "login", password });
     els.loginPassword.value = "";
-    setStatus(els.authStatusMsg, "Connecté. Le mot de passe n'a pas été enregistré.", "ok");
+    setStatus(els.authStatusMsg, t("optLoginOk"), "ok");
   } catch (err) {
-    setStatus(els.authStatusMsg, `Échec : ${err.message}`, "err");
+    setStatus(els.authStatusMsg, t("optLoginFail", err.message), "err");
   } finally {
     els.loginBtn.disabled = false;
     await loadState();
@@ -183,22 +199,22 @@ els.loginBtn.addEventListener("click", async () => {
 
 els.logoutBtn.addEventListener("click", async () => {
   await browser.runtime.sendMessage({ type: "logout" });
-  setStatus(els.authStatusMsg, "Session effacée.", "ok");
+  setStatus(els.authStatusMsg, t("optLoggedOut"), "ok");
   await loadState();
 });
 
 els.acTestBtn.addEventListener("click", async () => {
   const q = els.acQuery.value.trim();
   if (q.length < 2) {
-    els.acResults.textContent = "Saisissez au moins 2 caractères.";
+    els.acResults.textContent = t("optAcMin");
     return;
   }
   els.acTestBtn.disabled = true;
-  els.acResults.textContent = "Recherche…";
+  els.acResults.textContent = t("optAcBusy");
   try {
     const res = await browser.runtime.sendMessage({ type: "testAutocomplete", query: q });
     if (!res.contacts || res.contacts.length === 0) {
-      els.acResults.textContent = "Aucun contact trouvé.";
+      els.acResults.textContent = t("optAcNone");
     } else {
       els.acResults.textContent = res.contacts
         .slice(0, 8)
@@ -206,7 +222,7 @@ els.acTestBtn.addEventListener("click", async () => {
         .join(" · ");
     }
   } catch (err) {
-    els.acResults.textContent = `Erreur : ${err.message}`;
+    els.acResults.textContent = t("optError", err.message);
   } finally {
     els.acTestBtn.disabled = false;
   }

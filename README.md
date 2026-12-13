@@ -5,65 +5,59 @@
 [![Release](https://img.shields.io/github/v/release/Rem7474/zimbra-thunderbird-addon)](https://github.com/Rem7474/zimbra-thunderbird-addon/releases/latest)
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](LICENSE)
 
-Extension Thunderbird (Manifest V3, JS pur, zéro dépendance) permettant d'**envoyer des e-mails** et d'**autocompléter les destinataires (contacts personnels + GAL)** directement via l'API SOAP de Zimbra — sans serveur SMTP/LDAP local, compatible Windows, macOS et Linux.
+Thunderbird extension (Manifest V3, plain JS, zero dependency) to **send mail** and **autocomplete recipients (personal contacts + GAL)** directly through the Zimbra SOAP API — no local SMTP/LDAP proxy, works on Windows, macOS and Linux. *(Version française : voir la section en bas.)*
 
-## Fonctionnalités
+## Features
 
-- **Envoi via SOAP (`SendMsgRequest`)** : intercepte uniquement les identités Thunderbird sélectionnées, conserve HTML + texte brut, `To`/`Cc`/`Bcc`/`Reply-To`, pièces jointes (`/service/upload?fmt=raw`), images collées inline (`data:` → `cid:` en `multipart/related`), en-têtes personnalisés, fil de discussion (`In-Reply-To`), résolution des contacts/listes de diffusion Thunderbird, et suppression du brouillon source après envoi.
-- **Autocomplétion temps réel (`addressBooks.provider`)** : interroge `AutoCompleteRequest` (contacts + GAL), dédoublonne, classe par pertinence et met en cache 5 minutes en mémoire.
-- **Zéro mot de passe sur disque** : le mot de passe Zimbra n'est jamais enregistré ; seul le jeton temporaire `authToken` est stocké en mémoire (`browser.storage.session`, vidé à la fermeture de Thunderbird), avec une option pour persister uniquement le jeton entre redémarrages. Support multi-identités inclus.
-- **Indicateur dans la barre d'outils** : badge vert (`✓`) quand connecté, ambre (`!`) quand une connexion est requise.
+- **Send via SOAP (`SendMsgRequest`)** for the Thunderbird identities you select: HTML + plain text, To/Cc/Bcc/Reply-To, attachments (`/service/upload?fmt=raw`), pasted inline images (`data:` → `cid:`), custom headers, threading (`In-Reply-To`), contacts / mailing-list resolution, source draft cleanup.
+- **Live autocomplete (`addressBooks.provider`)**: `AutoCompleteRequest` (contacts + GAL), de-duplicated, ranked, cached for 5 minutes in memory.
+- **No password on disk**: the password is only used for `AuthRequest`; the temporary `authToken` lives in `storage.session` (optionally persisted). Multi-identity aware.
+- **HTTPS only**: `http://` server addresses are upgraded to `https://` (loopback excepted for testing).
+- **Least-privilege host access**: no broad host permission at install; the add-on asks (`optional_host_permissions`) for the single Zimbra host you enter.
+- **Localized UI**: English (default) and French, via the `i18n` API.
+- **Toolbar badge**: green ✓ when signed in, amber ! when a sign-in is required.
 
-## Installation dans Thunderbird (128+ / 161.0)
+## Install (Thunderbird 128+)
 
-### Depuis le paquet `.xpi` (installation permanente)
-1. Construire le paquet avec `.\build.ps1` (Windows) ou `./build.sh` (Linux/macOS) → produit `dist/zimbra-soap-connector-<version>.xpi`.
-2. Dans Thunderbird : **Modules complémentaires et thèmes** (`Ctrl+Maj+A`) → roue crantée → **Installer un module depuis un fichier…** → sélectionner le `.xpi`.
+- **From a `.xpi`**: `Ctrl+Shift+A` → gear → *Install Add-on From File…* → pick `zimbra-soap-connector-<version>.xpi` (see [Releases](https://github.com/Rem7474/zimbra-thunderbird-addon/releases)).
+- **Development**: gear → *Debug Add-ons* → *Load Temporary Add-on…* → pick `manifest.json`.
 
-### En mode développement (temporaire)
-1. Dans Thunderbird : `Ctrl+Maj+A` → roue crantée → **Déboguer des modules complémentaires**.
-2. **Charger un module complémentaire temporaire…** → sélectionner `manifest.json`.
+### Setup
+Click the **Zimbra SOAP Connector** toolbar button:
+1. Enter the Zimbra server address and click **Test connection** (Thunderbird asks to allow that single host).
+2. Tick the identities to send through Zimbra, **Save**.
+3. **Sign in** (also prompted automatically on first send / token expiry).
 
-### Configuration
-Cliquer sur l'icône **Zimbra SOAP Connector** dans la barre d'outils :
-1. Renseigner l'URL du serveur Zimbra et cliquer sur **Tester la connexion**.
-2. Cocher la ou les identités Thunderbird à envoyer via Zimbra SOAP, puis **Enregistrer**.
-3. Cliquer sur **Se connecter** (ou envoyer un premier mail : une fenêtre de connexion s'ouvrira automatiquement).
+## Development
 
-## Développement, tests & build
-
-Prérequis : Node.js 20+ (zéro `npm install` nécessaire).
-
-```powershell
-# Tests unitaires (node:test intégré)
-npm test
-
-# Build du paquet .xpi + SHA256SUMS.txt
-.\build.ps1
-```
+Node.js 20+, no `npm install` needed.
 
 ```bash
-# Linux / macOS
-npm test
-./build.sh
+npm test          # node:test unit tests
+./build.sh        # or .\build.ps1 on Windows -> dist/*.xpi + SHA256SUMS.txt
 ```
 
-## Structure
-
-| Fichier | Rôle |
+| Path | Role |
 |---|---|
-| `manifest.json` | Manifest V3 Thunderbird (`strict_min_version: 128.0`) |
-| `src/zimbra.js` | Client SOAP Zimbra, upload `/service/upload?fmt=raw`, extraction images inline `cid:` |
-| `src/auth.js` | Gestion multi-comptes des `authToken` (`storage.session`), fenêtre de connexion |
-| `src/recipients.js` | Résolution des destinataires Thunderbird (chaînes, contacts vCard, listes de diffusion) |
-| `src/store.js` | Configuration (`storage.local`) et journal de session (`storage.session`) |
-| `src/background.js` | Hook `compose.onBeforeSend`, annuaire `addressBooks.provider`, badge et messages UI |
-| `ui/options.html` / `options.js` | Page d'options (clair/sombre), test ping, session, test autocomplétion, journal |
-| `ui/login.html` / `login.js` | Popup de connexion à la demande |
-| `tests/*.test.js` | Suite de tests unitaires sans dépendance (`node --test`) |
-| `build.ps1` / `build.sh` | Packaging `.xpi` + `SHA256SUMS.txt` |
-| `.github/workflows/` | CI (`ci.yml`) et releases automatiques sur tag `v*` (`release.yml`) |
+| `manifest.json` | MV3 manifest (`strict_min_version: 128.0`, `default_locale: en`) |
+| `_locales/{en,fr}/messages.json` | Translations |
+| `src/zimbra.js` | SOAP client, HTTPS enforcement, upload, inline images |
+| `src/auth.js` | Per-identity `authToken` storage, sign-in popup |
+| `src/permissions.js` | Optional host permission helpers |
+| `src/recipients.js` | Thunderbird recipient resolution |
+| `src/i18n.js` | `i18n` helpers |
+| `src/store.js` | Settings (`storage.local`) and session log |
+| `src/background.js` | `compose.onBeforeSend`, address book provider, badge, UI messages |
+| `ui/` | Options and sign-in pages |
+| `tests/` | Unit tests |
+| `docs/ATN-LISTING.md` | Text for the addons.thunderbird.net listing |
 
 ## Licence
 
-Distribué sous licence [Mozilla Public License 2.0](LICENSE) (MPL-2.0).
+[Mozilla Public License 2.0](LICENSE).
+
+---
+
+## Version française
+
+Extension Thunderbird pour **envoyer des mails** et **autocompléter les destinataires** (contacts + GAL) via l'API SOAP de Zimbra, sans proxy SMTP/LDAP local. Le mot de passe n'est jamais stocké sur disque (jeton temporaire en mémoire), seules les connexions HTTPS sont acceptées et l'accès réseau est limité au seul serveur Zimbra saisi (autorisation demandée à l'exécution). Installation : voir ci-dessus ; configuration : bouton de la barre d'outils → adresse Zimbra → *Tester la connexion* → cocher les identités → *Enregistrer* → *Se connecter*. L'interface est disponible en anglais et en français.

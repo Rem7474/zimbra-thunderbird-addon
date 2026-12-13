@@ -27,7 +27,7 @@ if (Test-Path $xpiPath) {
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-$includePaths = @("manifest.json", "LICENSE", "src", "ui", "icons")
+$includePaths = @("manifest.json", "LICENSE", "_locales", "src", "ui", "icons")
 $zip = [System.IO.Compression.ZipFile]::Open($xpiPath, [System.IO.Compression.ZipArchiveMode]::Create)
 
 try {

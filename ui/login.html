@@ -1,32 +1,32 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html>
 <head>
   <meta charset="utf-8">
-  <title>Connexion Zimbra</title>
+  <title>Zimbra SOAP Connector</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="login-container">
     <form id="loginForm" class="card">
-      <h2>Connexion Zimbra SOAP</h2>
+      <h2 data-i18n="loginHeading"></h2>
       <p class="hint" id="serverInfo" style="margin-bottom: 12px;"></p>
 
       <div class="field">
-        <label class="field-label" for="username">Identifiant</label>
+        <label class="field-label" for="username" data-i18n="loginUserLabel"></label>
         <input type="text" id="username" required>
       </div>
 
       <div class="field">
-        <label class="field-label" for="password">Mot de passe</label>
-        <input type="password" id="password" required autofocus>
-        <p class="hint">Le mot de passe n'est jamais écrit sur disque : seul le jeton temporaire Zimbra est conservé en mémoire.</p>
+        <label class="field-label" for="password" data-i18n="loginPassLabel"></label>
+        <input type="password" id="password" required autofocus autocomplete="off">
+        <p class="hint" data-i18n="loginHint"></p>
       </div>
 
       <div id="errorMsg" class="status-msg err"></div>
 
       <div class="row" style="justify-content: flex-end; margin-top: 14px;">
-        <button type="button" id="cancelBtn">Annuler</button>
-        <button type="submit" id="submitBtn" class="primary">Se connecter</button>
+        <button type="button" id="cancelBtn" data-i18n="loginCancel"></button>
+        <button type="submit" id="submitBtn" class="primary" data-i18n="loginSubmit"></button>
       </div>
     </form>
   </div>
